@@ -1,7 +1,5 @@
 #include "Utils.hpp"
 
-#include "../../build-win/_deps/asp2-src/src/platform/windows/helpers.hpp"
-
 using namespace TimeToSleep;
 using namespace geode::prelude;
 
