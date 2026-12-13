@@ -18,6 +18,7 @@
     "links": {
         "source": "https://github.com/12345koip/gd-time-to-sleep-mod"
     },
+    "tags": ["offline"],
 
     "settings": {
         "bedtime": {
