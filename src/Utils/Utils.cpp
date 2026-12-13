@@ -31,8 +31,10 @@ Result<asp::SystemTime> Utils::GetNextBedtime(const std::string& bedtimeStr) {
     return Ok(deadline);
 }
 
+asp::SystemTime Utils::MinutesFromPoint(const std::time_t point, const uint32_t minutes) {
+    return asp::SystemTime::fromUnix(point + (minutes * 60));
+}
+
 asp::SystemTime Utils::MinutesFromNow(const uint32_t minutes) {
-    return asp::SystemTime::fromUnix(
-        asp::SystemTime::now().to_time_t() + (minutes * 60)
-    );
+    return Utils::MinutesFromPoint(asp::SystemTime::now().to_time_t(), minutes);
 }
