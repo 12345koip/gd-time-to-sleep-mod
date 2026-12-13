@@ -23,8 +23,9 @@
     "settings": {
         "bedtime": {
             "name": "Bedtime",
-            "description": "The bedtime for the mod to use, in 24-hour format.",
+            "description": "The bedtime for the mod to use, in 24-hour format (HH:MM).",
             "type": "string",
+            "mismatch-message": "Enter bedtime in 24-hour format, HH:MM",
             "default": "22:00",
             "match": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
             "filter": "0123456789:",
