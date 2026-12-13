@@ -15,6 +15,10 @@
 		"geode.node-ids": ">=v1.23.3"
 	},
 
+    "links": {
+        "source": "https://github.com/12345koip/gd-time-to-sleep-mod"
+    },
+
     "settings": {
         "bedtime": {
             "name": "Bedtime",
