@@ -17,8 +17,7 @@ class $modify(TimeToSleepPlayLayer, PlayLayer) {
             "OK",
             nullptr,
             [this, manager](auto, bool) -> void {
-                PlayLayer::onExit();
-                manager->LockPlayerOut();
+
             }
         )->show();
     }
