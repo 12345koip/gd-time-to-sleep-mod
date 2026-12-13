@@ -92,9 +92,13 @@ void BedtimeManager::OnBedtimeTimerEnded() {
             break;
         }
 
-        case 3:
+        case 3: {
             notifStr = "Time for bed.";
+            if (!PlayLayer::get())
+                this->LockPlayerOut();
+
             break;
+        }
 
         default:
             log::warn("[OnBedtimeTimerEnded]: unexpected notification step {}", this->m_notificationStep);

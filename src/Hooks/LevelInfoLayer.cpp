@@ -12,8 +12,10 @@ class $modify(LevelInfoLayer) {
     }
 
     void onPlay(CCObject* sender) {
-        if (BedtimeManager::GetSingleton()->PlayerIsLockedOut())
-            geode::Notification::create("debug: player is locked out due to bedtime.", NotificationIcon::Info)->show();
+        if (BedtimeManager::GetSingleton()->PlayerIsLockedOut()) {
+            geode::Notification::create("It's time for bed.", NotificationIcon::Error)->show();
+            return;
+        }
 
         return LevelInfoLayer::onPlay(sender);
     }

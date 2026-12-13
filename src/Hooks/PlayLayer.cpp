@@ -11,13 +11,15 @@ class $modify(TimeToSleepPlayLayer, PlayLayer) {
         if (!manager->ShouldEvictPlayer()) return PlayLayer::resetLevel();
 
         PlayLayer::pauseGame(false);
+
         geode::createQuickPopup(
             "Bedtime",
             "It's time to go to bed. That's all for tonight.",
             "OK",
             nullptr,
-            [this, manager](auto, bool) -> void {
-
+            [this](auto, bool) -> void {
+                if (auto* pauseLayer = static_cast<PauseLayer*>(this->getParent()->getChildByID("PauseLayer")))
+                    pauseLayer->onQuit(this);
             }
         )->show();
     }
