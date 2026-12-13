@@ -12,9 +12,9 @@ namespace TimeToSleep {
             geode::async::TaskHolder<void> m_unlockTask;
 
             void OnBedtimeTimerEnded();
+            BedtimeManager();
 
         public:
-            BedtimeManager();
 
             void ReloadBedtime();
             void RecalculateBedtimeMonitor();
