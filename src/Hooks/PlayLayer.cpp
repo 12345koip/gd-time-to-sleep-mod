@@ -8,7 +8,7 @@ using namespace TimeToSleep;
 class $modify(TimeToSleepPlayLayer, PlayLayer) {
     void resetLevel() {
         auto* manager = BedtimeManager::GetSingleton();
-        if (!manager->ShouldEvictPlayer()) return PlayLayer::resetLevel();
+        if (!manager->PlayerIsLockedOut()) return PlayLayer::resetLevel();
 
         PlayLayer::pauseGame(false);
 

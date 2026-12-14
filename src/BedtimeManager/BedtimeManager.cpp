@@ -7,20 +7,17 @@ using namespace geode::prelude;
 
 
 BedtimeManager::BedtimeManager() {
-    const auto lastBedtime = Mod::get()->getSavedValue<std::time_t>("nextBedtime", 0);
-    const auto lockedOutAt = Mod::get()->getSavedValue<std::time_t>("lockedOutAt", 0);
-
-    this->RecalculateBedtimeMonitor();
-
+    const auto savedBedtimePoint = Mod::get()->getSavedValue<std::time_t>("savedLockoutPoint", 0);
     const auto now = asp::SystemTime::now().to_time_t();
-    const auto lockoutStart = asp::SystemTime::fromUnix(std::max(lockedOutAt, lastBedtime));
 
-    if (Utils::MinutesFromPoint(lockoutStart.to_time_t(), 180).isFuture() && lockoutStart.to_time_t() <= now) {
-        this->LockPlayerOut(lockoutStart);
+    if (Utils::MinutesFromPoint(savedBedtimePoint, 180).isFuture() && savedBedtimePoint <= now) {
+        this->m_nextBedtime = asp::SystemTime::fromUnix(savedBedtimePoint);
+        this->LockPlayerOut(this->m_nextBedtime);
         this->m_notificationStep = 4;
-        this->m_bedtimeActionTask.cancel();
-    } else
+    } else {
         this->m_playerIsLockedOut = false;
+        this->RecalculateBedtimeMonitor();
+    }
 
     //gotta recalculate on change
     geode::listenForSettingChanges<std::string>("bedtime", [this](const std::string& bedtimeStr) -> void {
@@ -41,12 +38,14 @@ void BedtimeManager::ReloadBedtime() {
     } else {
         const auto bedtime = bedtimePointRes.unwrap();
         this->m_nextBedtime = bedtime;
-        Mod::get()->setSavedValue<std::time_t>("nextBedtime", bedtime.to_time_t());
+        Mod::get()->setSavedValue<std::time_t>("savedLockoutPoint", bedtime.to_time_t());
     }
 }
 
 void BedtimeManager::RecalculateBedtimeMonitor() {
     this->m_bedtimeActionTask.cancel();
+    if (this->m_playerIsLockedOut) return;
+
     this->ReloadBedtime();
 
     const auto timeLeftRes = this->m_nextBedtime - asp::SystemTime::now();
@@ -117,14 +116,9 @@ void BedtimeManager::OnBedtimeTimerEnded() {
     ++this->m_notificationStep;
 }
 
-bool BedtimeManager::ShouldEvictPlayer() const {
-    return this->m_notificationStep >= 3;
-}
-
 void BedtimeManager::LockPlayerOut(const asp::SystemTime lockoutTime) {
     this->m_playerIsLockedOut = true;
-    this->m_lockedOutAt = lockoutTime;
-    Mod::get()->setSavedValue<std::time_t>("lastLockoutAt", lockoutTime.to_time_t());
+    Mod::get()->setSavedValue<std::time_t>("savedLockoutPoint", lockoutTime.to_time_t());
 
     const auto unlockTime = Utils::MinutesFromPoint(lockoutTime.to_time_t(), 180);
     this->m_unlockTask.spawn(
