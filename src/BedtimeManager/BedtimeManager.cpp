@@ -58,9 +58,7 @@ void BedtimeManager::ReloadBedtime() {
 void BedtimeManager::RecalculateBedtimeMonitor() {
     log::debug("recalculating and reloading bedtime");
     this->m_bedtimeActionTask.cancel();
-
-    if (this->m_playerIsLockedOut)
-        this->ForceLiftLockoutRestriction();
+    if (this->m_playerIsLockedOut) return;
 
     this->ReloadBedtime();
 
