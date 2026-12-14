@@ -7,22 +7,20 @@ using namespace geode::prelude;
 
 
 BedtimeManager::BedtimeManager() {
-    //load bedtime and setup task
+    const auto lastBedtime = Mod::get()->getSavedValue<std::time_t>("nextBedtime", 0);
+    const auto lockedOutAt = Mod::get()->getSavedValue<std::time_t>("lockedOutAt", 0);
+
     this->RecalculateBedtimeMonitor();
 
-    //and schedule the unlock (if it is locked)
-    const auto lockedOutAt = Mod::get()->getSavedValue<std::time_t>("lastLockoutAt", 0);
-    this->m_lockedOutAt = asp::SystemTime::fromUnix(lockedOutAt);
-    const auto unlockTime = Utils::MinutesFromPoint(lockedOutAt, 180);
+    const auto now = asp::SystemTime::now().to_time_t();
+    const auto lockoutStart = asp::SystemTime::fromUnix(std::max(lockedOutAt, lastBedtime));
 
-    if (unlockTime.isFuture()) { //i.e. 3 hour unlock not yet exhausted
-        this->LockPlayerOut(this->m_lockedOutAt);
+    if (Utils::MinutesFromPoint(lockoutStart.to_time_t(), 180).isFuture() && lockoutStart.to_time_t() <= now) {
+        this->LockPlayerOut(lockoutStart);
         this->m_notificationStep = 4;
-    } else {
+        this->m_bedtimeActionTask.cancel();
+    } else
         this->m_playerIsLockedOut = false;
-        this->RecalculateBedtimeMonitor();
-    }
-
 
     //gotta recalculate on change
     geode::listenForSettingChanges<std::string>("bedtime", [this](const std::string& bedtimeStr) -> void {
@@ -30,6 +28,7 @@ BedtimeManager::BedtimeManager() {
         geode::Notification::create("Bedtime updated successfully.", NotificationIcon::Success)->show();
     });
 }
+
 
 void BedtimeManager::ReloadBedtime() {
     const auto bedtimeStr = Mod::get()->getSettingValue<std::string>("bedtime");
@@ -39,8 +38,11 @@ void BedtimeManager::ReloadBedtime() {
         log::error("could not load saved bedtime: \"{}\". Defaulting to now.", bedtimePointRes.unwrapErr());
         geode::Notification::create("Could not load bedtime. Please reset it in the settings menu.", NotificationIcon::Error)->show();
         this->m_nextBedtime = asp::SystemTime::now();
-    } else
-        this->m_nextBedtime = bedtimePointRes.unwrap();
+    } else {
+        const auto bedtime = bedtimePointRes.unwrap();
+        this->m_nextBedtime = bedtime;
+        Mod::get()->setSavedValue<std::time_t>("nextBedtime", bedtime.to_time_t());
+    }
 }
 
 void BedtimeManager::RecalculateBedtimeMonitor() {
@@ -94,8 +96,7 @@ void BedtimeManager::OnBedtimeTimerEnded() {
 
         case 3: {
             notifStr = "Time for bed.";
-            if (!PlayLayer::get())
-                this->LockPlayerOut();
+            this->LockPlayerOut(this->m_nextBedtime);
 
             break;
         }
@@ -105,7 +106,7 @@ void BedtimeManager::OnBedtimeTimerEnded() {
             return;
     }
 
-    if (nextNotificationAt.isFuture()) { //not ad bedtime yet.
+    if (nextNotificationAt.isFuture()) { //not at bedtime yet.
         this->m_bedtimeActionTask.spawn(
             arc::sleep(nextNotificationAt.until()),
             [this]() -> void {this->OnBedtimeTimerEnded();}
