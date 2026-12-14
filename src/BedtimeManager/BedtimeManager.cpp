@@ -11,31 +11,38 @@ BedtimeManager::BedtimeManager() {
     const auto now = asp::SystemTime::now().to_time_t();
 
     if (Utils::MinutesFromPoint(savedBedtimePoint, 180).isFuture() && savedBedtimePoint <= now) {
+        log::debug("lockout active!");
         this->m_nextBedtime = asp::SystemTime::fromUnix(savedBedtimePoint);
         this->LockPlayerOut(this->m_nextBedtime);
         this->m_notificationStep = 4;
         geode::Notification::create("It's time for bed. You won't be able to play any levels.", NotificationIcon::Info)->show();
     } else {
+        log::debug("no lockout active.");
         this->m_playerIsLockedOut = false;
         this->RecalculateBedtimeMonitor();
     }
 
     //gotta recalculate on change
     geode::listenForSettingChanges<std::string>("bedtime", [this](const std::string& bedtimeStr) -> void {
+        log::debug("bedtime changed to {}", bedtimeStr);
         this->RecalculateBedtimeMonitor();
         geode::Notification::create("Bedtime updated successfully.", NotificationIcon::Success)->show();
     });
 }
 
 void BedtimeManager::ForceLiftLockoutRestriction() {
+    log::debug("force-lifting restrictions");
     this->m_playerIsLockedOut = false;
     this->m_notificationStep = 0;
     this->RecalculateBedtimeMonitor();
 }
 
 void BedtimeManager::ReloadBedtime() {
+    log::debug("reloading bedtime");
     const auto bedtimeStr = Mod::get()->getSettingValue<std::string>("bedtime");
     const auto bedtimePointRes = Utils::GetNextBedtime(bedtimeStr);
+
+    log::debug("bedtime str: {}", bedtimeStr);
 
     if (bedtimePointRes.isErr()) {
         log::error("could not load saved bedtime: \"{}\". Defaulting to now.", bedtimePointRes.unwrapErr());
@@ -49,16 +56,21 @@ void BedtimeManager::ReloadBedtime() {
 }
 
 void BedtimeManager::RecalculateBedtimeMonitor() {
+    log::debug("recalculating and reloading bedtime");
     this->m_bedtimeActionTask.cancel();
-    if (this->m_playerIsLockedOut) return;
+
+    if (this->m_playerIsLockedOut)
+        this->ForceLiftLockoutRestriction();
 
     this->ReloadBedtime();
 
     const auto timeLeftRes = this->m_nextBedtime - asp::SystemTime::now();
     if (!timeLeftRes) return;
 
-    const auto minsLeft = timeLeftRes->minutes();
-    this->m_notificationStep = 0 + (minsLeft <= 30) + (minsLeft <= 10) + (minsLeft <= 5);
+    //gotta use seconds bc minutes truncates yayy
+    const auto secsLeft = timeLeftRes->seconds();
+    this->m_notificationStep = (secsLeft < 1800) + (secsLeft < 600) + (secsLeft < 300);
+    log::debug("notification step: {}", this->m_notificationStep);
 
     int minutesBeforeBedtime = 0;
     switch (this->m_notificationStep) {
@@ -68,6 +80,8 @@ void BedtimeManager::RecalculateBedtimeMonitor() {
         case 3: minutesBeforeBedtime = 0; break;
         default: return;
     }
+
+    log::debug("reminder step: {} minutes before bedtime", minutesBeforeBedtime);
 
     const auto nextNotificationAt = Utils::MinutesFromPoint(this->m_nextBedtime.to_time_t(), -minutesBeforeBedtime);
     this->m_bedtimeActionTask.spawn(
