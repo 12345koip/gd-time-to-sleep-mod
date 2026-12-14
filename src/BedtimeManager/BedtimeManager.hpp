@@ -17,6 +17,7 @@ namespace TimeToSleep {
 
             void ReloadBedtime();
             void RecalculateBedtimeMonitor();
+            void ForceLiftLockoutRestriction();
             void LockPlayerOut(const asp::SystemTime lockoutTime = asp::SystemTime::now());
             bool PlayerIsLockedOut() const {return this->m_playerIsLockedOut;};
 

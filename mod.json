@@ -32,6 +32,14 @@
             "control": {
                 "input": true
             }
+        },
+
+        "force-reset-button": {
+            "type": "button",
+            "buttons": {
+                "force-reset": "Force Reset"
+            },
+            "description": "Force resets the bedtime monitor. For situations where it is absolutely necessary."
         }
     }
 }

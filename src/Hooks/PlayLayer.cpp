@@ -21,6 +21,6 @@ class $modify(TimeToSleepPlayLayer, PlayLayer) {
                 if (auto* pauseLayer = static_cast<PauseLayer*>(this->getParent()->getChildByID("PauseLayer")))
                     pauseLayer->onQuit(this);
             }
-        )->show();
+        );
     }
 };

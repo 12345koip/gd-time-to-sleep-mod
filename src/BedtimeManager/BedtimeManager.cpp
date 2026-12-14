@@ -14,6 +14,7 @@ BedtimeManager::BedtimeManager() {
         this->m_nextBedtime = asp::SystemTime::fromUnix(savedBedtimePoint);
         this->LockPlayerOut(this->m_nextBedtime);
         this->m_notificationStep = 4;
+        geode::Notification::create("It's time for bed. You won't be able to play any levels.", NotificationIcon::Info)->show();
     } else {
         this->m_playerIsLockedOut = false;
         this->RecalculateBedtimeMonitor();
@@ -26,6 +27,11 @@ BedtimeManager::BedtimeManager() {
     });
 }
 
+void BedtimeManager::ForceLiftLockoutRestriction() {
+    this->m_playerIsLockedOut = false;
+    this->m_notificationStep = 0;
+    this->RecalculateBedtimeMonitor();
+}
 
 void BedtimeManager::ReloadBedtime() {
     const auto bedtimeStr = Mod::get()->getSettingValue<std::string>("bedtime");
