@@ -1,5 +1,6 @@
 #include "BedtimeManager.hpp"
 #include "../Utils/Utils.hpp"
+#include "../Extra/Extra.hpp"
 #include <arc/time/Sleep.hpp>
 
 using namespace TimeToSleep;
@@ -137,6 +138,7 @@ void BedtimeManager::OnBedtimeTimerEnded() {
 void BedtimeManager::LockPlayerOut(const asp::SystemTime lockoutTime) {
     this->m_playerIsLockedOut = true;
     Mod::get()->setSavedValue<std::time_t>("savedLockoutPoint", lockoutTime.to_time_t());
+    Extra::EvictFromEditor();
 
     const auto unlockTime = Utils::MinutesFromPoint(lockoutTime.to_time_t(), 180);
     this->m_unlockTask.spawn(

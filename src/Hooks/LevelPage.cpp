@@ -5,7 +5,7 @@
 using namespace TimeToSleep;
 using namespace geode::prelude;
 
-class $modify(TimeToSleepLevelPage, LevelPage) {
+class $modify(TTSLevelPage, LevelPage) {
     static void onModify(auto& self) {
         if (!self.setHookPriority("LevelPage::onPlay", Priority::VeryEarly))
             log::warn("could not set LevelPage::onPlay hook priority");

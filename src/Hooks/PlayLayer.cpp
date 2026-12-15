@@ -5,7 +5,7 @@
 using namespace geode::prelude;
 using namespace TimeToSleep;
 
-class $modify(TimeToSleepPlayLayer, PlayLayer) {
+class $modify(TTSPlayLayer, PlayLayer) {
     void resetLevel() {
         auto* manager = BedtimeManager::GetSingleton();
         if (!manager->PlayerIsLockedOut()) return PlayLayer::resetLevel();
@@ -18,7 +18,10 @@ class $modify(TimeToSleepPlayLayer, PlayLayer) {
             "OK",
             nullptr,
             [this](auto, bool) -> void {
-                if (auto* pauseLayer = static_cast<PauseLayer*>(this->getParent()->getChildByID("PauseLayer")))
+                auto* scene = this->getParent();
+                if (!scene) return;
+
+                if (auto* pauseLayer = static_cast<PauseLayer*>(scene->getChildByID("PauseLayer")))
                     pauseLayer->onQuit(this);
             }
         );

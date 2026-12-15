@@ -5,7 +5,7 @@
 using namespace TimeToSleep;
 using namespace geode::prelude;
 
-class $modify(TimeToSleepSecretLayer2, SecretLayer2) {
+class $modify(TTSSecretLayer2, SecretLayer2) {
     static void onModify(auto& self) {
         if (!self.setHookPriority("SecretLayer2::onSecretLevel", Priority::VeryEarly))
             log::warn("could not set SecretLayer2::onSecretLevel hook priority");
