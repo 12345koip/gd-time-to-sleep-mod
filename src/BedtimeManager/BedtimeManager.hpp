@@ -20,6 +20,7 @@ namespace TimeToSleep {
             void ForceLiftLockoutRestriction();
             void LockPlayerOut(const asp::SystemTime lockoutTime = asp::SystemTime::now());
             bool PlayerIsLockedOut() const {return this->m_playerIsLockedOut;};
+            void OnApplicationUnsuspended();
 
             static BedtimeManager* GetSingleton() {
                 static BedtimeManager singleton;

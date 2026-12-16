@@ -6,6 +6,14 @@
 using namespace TimeToSleep;
 using namespace geode::prelude;
 
+//indexed by m_notificationStep, pair of {minutes before bedtime: notification text}
+constexpr std::array<std::pair<int, const char*>, 4> kNotificationInfo {
+    std::make_pair<int, const char*>(30, ""),
+    {10, "10 minutes until bedtime."},
+    {5, "5 minutes until bedtime. Finish up!"},
+    {0, "Time for bed."}
+};
+
 
 BedtimeManager::BedtimeManager() {
     const auto savedBedtimePoint = Mod::get()->getSavedValue<std::time_t>("savedLockoutPoint", 0);
@@ -71,15 +79,7 @@ void BedtimeManager::RecalculateBedtimeMonitor() {
     this->m_notificationStep = (secsLeft < 1800) + (secsLeft < 600) + (secsLeft < 300);
     log::debug("notification step: {}", this->m_notificationStep);
 
-    int minutesBeforeBedtime = 0;
-    switch (this->m_notificationStep) {
-        case 0: minutesBeforeBedtime = 30; break;
-        case 1: minutesBeforeBedtime = 10; break;
-        case 2: minutesBeforeBedtime = 5; break;
-        case 3: minutesBeforeBedtime = 0; break;
-        default: return;
-    }
-
+    const auto minutesBeforeBedtime = kNotificationInfo[this->m_notificationStep].first;
     log::debug("reminder step: {} minutes before bedtime", minutesBeforeBedtime);
 
     const auto nextNotificationAt = Utils::MinutesFromPoint(this->m_nextBedtime.to_time_t(), -minutesBeforeBedtime);
@@ -89,49 +89,41 @@ void BedtimeManager::RecalculateBedtimeMonitor() {
     );
 }
 
+void BedtimeManager::OnApplicationUnsuspended() {
+    log::debug("application unsuspended! refreshing bedtime monitor.");
+
+    const auto oldBedtime = this->m_nextBedtime;
+    this->RecalculateBedtimeMonitor();
+    const auto newBedtime = this->m_nextBedtime;
+
+    if (newBedtime != oldBedtime) //bedtime passed whilst application was tabbed out.
+        this->LockPlayerOut();
+}
+
 void BedtimeManager::OnBedtimeTimerEnded() {
-    const char* notifStr = nullptr;
-    asp::SystemTime nextNotificationAt;
-
-    switch (this->m_notificationStep) {
-        case 0: { //first notification, 30 min reminder
-            notifStr = "30 minutes until bedtime.";
-            nextNotificationAt = Utils::MinutesFromPoint(this->m_nextBedtime.to_time_t(), -10);
-            break;
-        }
-
-        case 1: { //second notification, 10 min reminder
-            notifStr = "10 minutes until bedtime.";
-            nextNotificationAt = Utils::MinutesFromPoint(this->m_nextBedtime.to_time_t(), -5);
-            break;
-        }
-
-        case 2: { //third notification, 5 min reminder
-            notifStr = "5 minutes until bedtime. Finish up!";
-            nextNotificationAt = this->m_nextBedtime;
-            break;
-        }
-
-        case 3: {
-            notifStr = "Time for bed.";
-            this->LockPlayerOut(this->m_nextBedtime);
-
-            break;
-        }
-
-        default:
-            log::warn("[OnBedtimeTimerEnded]: unexpected notification step {}", this->m_notificationStep);
-            return;
+    if (this->m_notificationStep >= kNotificationInfo.size()) {
+        log::warn("[OnBedtimeTimerEnded] unexpected notification step {} (expected 0 to 3)", this->m_notificationStep);
+        return;
     }
 
-    if (nextNotificationAt.isFuture()) { //not at bedtime yet.
-        this->m_bedtimeActionTask.spawn(
-            arc::sleep(nextNotificationAt.until()),
-            [this]() -> void {this->OnBedtimeTimerEnded();}
+    const auto [minsBeforeBedtime, message] = kNotificationInfo[this->m_notificationStep];
+    if (minsBeforeBedtime == 0)
+        this->LockPlayerOut(this->m_nextBedtime);
+
+    if (this->m_notificationStep + 1 < kNotificationInfo.size()) { //i.e. this isn't the last notification
+        const auto nextNotifTime = Utils::MinutesFromPoint(
+            this->m_nextBedtime.to_time_t(),
+            -(kNotificationInfo[this->m_notificationStep + 1].first)
         );
+
+        if (nextNotifTime.isFuture())
+            this->m_bedtimeActionTask.spawn(
+                arc::sleep(nextNotifTime.until()),
+                [this]() -> void {this->OnBedtimeTimerEnded();}
+            );
     }
 
-    geode::Notification::create(notifStr, NotificationIcon::Info)->show();
+    geode::Notification::create(message, NotificationIcon::Info)->show();
     ++this->m_notificationStep;
 }
 
