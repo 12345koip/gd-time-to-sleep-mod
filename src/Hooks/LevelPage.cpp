@@ -6,11 +6,6 @@ using namespace TimeToSleep;
 using namespace geode::prelude;
 
 class $modify(TTSLevelPage, LevelPage) {
-    static void onModify(auto& self) {
-        if (!self.setHookPriority("LevelPage::onPlay", Priority::VeryEarly))
-            log::warn("could not set LevelPage::onPlay hook priority");
-    }
-
     void onPlay(CCObject* sender) {
         if (BedtimeManager::GetSingleton()->PlayerIsLockedOut()) {
             geode::Notification::create("It's time for bed.", NotificationIcon::Error)->show();

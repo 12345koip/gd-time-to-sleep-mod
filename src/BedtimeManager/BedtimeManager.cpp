@@ -110,7 +110,7 @@ void BedtimeManager::OnBedtimeTimerEnded() {
     if (minsBeforeBedtime == 0)
         this->LockPlayerOut(this->m_nextBedtime);
 
-    if (this->m_notificationStep + 1 < kNotificationInfo.size()) { //i.e. this isn't the last notification
+    if (this->m_notificationStep + 1 < kNotificationInfo.size()) { //i.e. this isn't the last notification before bed
         const auto nextNotifTime = Utils::MinutesFromPoint(
             this->m_nextBedtime.to_time_t(),
             -(kNotificationInfo[this->m_notificationStep + 1].first)
