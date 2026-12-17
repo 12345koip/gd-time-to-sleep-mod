@@ -22,6 +22,8 @@ void Extra::EvictFromEditor() {
         "It's time to go to bed. That's all for tonight.",
         "OK", nullptr,
         [pauseLayer](auto, bool) -> void {
+            if (!pauseLayer) return;
+
             log::debug("post-popup eviction");
             pauseLayer->onSaveAndExit(nullptr);
         }
