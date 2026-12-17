@@ -1,11 +1,13 @@
-## Time to Sleep!
+## Time to Sleep
 
-Do you ever find yourself staying up *really late* at night, playing too much Geometry Dash, and feeling terrible the next day as a result? Do you want to go to bed earlier, but you can't tear yourself away from the game? Well... this is the mod for you! Let Time to Sleep tear you away from the screen instead.
+Sleep is *really important*. And, when you're playing Geometry Dash, it can be extremely easy to lose track of time, or get caught up in the "one more attempt!" or "just a few more minutes in the editor!" trap. The less sleep you get, the worse you feel the next day, and the longer you leave it, the harder it becomes.
 
-To get started, install the mod, go to its settings page, and input your bedtime. When playing, you'll get reminder notifications 30 minutes, 10 minutes and 5 minutes before bedtime. At bedtime, when your next attempt ends, you'll be kindly reminded that it's bedtime and kicked out of the level you're playing. Then, you won't be able to play any level for the next 3 hours, giving you time to get some quality sleep.
+This is where <cy>Time to Sleep</c> comes in. After installing the mod, all you need to do is input the time you want to go to bed on its settings page. Then, you'll get progressive reminders 30, 10 and 5 minutes before it's time for bed.
+
+At bedtime, you'll get a notification that it's time for bed. If you're in the editor, it'll give you an alert, save your work, and exit. If you're in a level, it'll wait until your current attempt is over before locking you out. That's it - it only locks the editor and levels. If you've got a quick message you need to respond to, you can do that freely.
 
 ### I found a bug! What should I do?
-Please open up an Issue on the [GitHub Repository](https://github.com/12345koip/gd-time-to-sleep-mod)!
+Please open up an Issue on this mod's [GitHub repository](https://www.github.com/12345koip/gd-time-to-sleep-mod)!
 
-### Honourable Mentions
-This mod is dedicated to my good friend Lizzie for having a horrible sleep schedule, frequently due to Geometry Dash.
+### Honorable Mentions
+This mod is dedicated to my good friend Lizzie for having an appalling sleep schedule, frequently due to Geometry Dash.

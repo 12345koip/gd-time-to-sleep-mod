@@ -10,7 +10,7 @@
 	"name": "Time to Sleep",
 	"version": "v1.0.0",
 	"developer": "kx_",
-	"description": "",
+	"description": "Enforces bedtime!",
 	"dependencies": {
 		"geode.node-ids": ">=v1.23.3"
 	},
@@ -18,7 +18,7 @@
     "links": {
         "source": "https://github.com/12345koip/gd-time-to-sleep-mod"
     },
-    "tags": ["offline"],
+    "tags": ["offline", "gameplay", "editor"],
 
     "settings": {
         "bedtime": {
