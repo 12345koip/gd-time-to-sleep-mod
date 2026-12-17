@@ -6,6 +6,11 @@ using namespace geode::prelude;
 using namespace TimeToSleep;
 
 class $modify(TTSPlayLayer, PlayLayer) {
+    static void onModify(auto& self) {
+        if (!self.setHookPriorityBeforePre("PlayLayer::resetLevel", "kx_.auto-pause-on-death"))
+            log::warn("could not set hook priority for PlayLayer::resetLevel");
+    }
+
     void resetLevel() {
         auto* manager = BedtimeManager::GetSingleton();
         if (!manager->PlayerIsLockedOut()) return PlayLayer::resetLevel();
