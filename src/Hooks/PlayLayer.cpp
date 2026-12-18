@@ -26,8 +26,11 @@ class $modify(TTSPlayLayer, PlayLayer) {
                 auto* scene = this->getParent();
                 if (!scene) return;
 
+                //just because i want the few extra bits pause layer's onQuit has
                 if (auto* pauseLayer = static_cast<PauseLayer*>(scene->getChildByID("PauseLayer")))
                     pauseLayer->onQuit(this);
+                else
+                    PlayLayer::onQuit();
             }
         );
     }
