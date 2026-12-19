@@ -1,6 +1,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/SecretLayer2.hpp>
 #include "../BedtimeManager/BedtimeManager.hpp"
+#include "../Extra/Extra.hpp"
 
 using namespace TimeToSleep;
 using namespace geode::prelude;
@@ -8,7 +9,7 @@ using namespace geode::prelude;
 class $modify(TTSSecretLayer2, SecretLayer2) {
     void onSecretLevel(CCObject* sender) {
         if (BedtimeManager::GetSingleton()->PlayerIsLockedOut()) {
-            geode::Notification::create("It's time for bed.", NotificationIcon::Error)->show();
+            Extra::ShowLockoutNotification();
             return;
         }
 

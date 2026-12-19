@@ -29,3 +29,11 @@ void Extra::EvictFromEditor() {
         }
     );
 }
+
+void Extra::ShowLockoutNotification() {
+    const auto doReferenceText = Mod::get()->getSettingValue<bool>("reference-text");
+    geode::Notification::create(
+        doReferenceText? "Aren't you forgetting something important?": "It's time for bed.",
+        NotificationIcon::Error
+    )->show();
+}

@@ -18,7 +18,7 @@
     "links": {
         "source": "https://github.com/12345koip/gd-time-to-sleep-mod"
     },
-    "tags": ["offline", "gameplay", "editor"],
+    "tags": ["offline"],
 
     "settings": {
         "bedtime": {
@@ -32,6 +32,13 @@
             "control": {
                 "input": true
             }
+        },
+
+        "reference-text": {
+            "name": "Aren't you forgetting something important?",
+            "description": "Changes the bedtime text to the DELTARUNE Chapter 3 reference: \"Aren't you forgetting something important?\"",
+            "type": "bool",
+            "default": false
         },
 
         "force-reset-button": {

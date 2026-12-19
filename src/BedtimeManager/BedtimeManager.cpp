@@ -16,6 +16,7 @@ constexpr std::array<std::pair<int, const char*>, 4> kNotificationInfo {
 
 
 BedtimeManager::BedtimeManager() {
+    const auto doReferenceText = Mod::get()->getSettingValue<bool>("reference-text");
     const auto savedBedtimePoint = Mod::get()->getSavedValue<std::time_t>("savedLockoutPoint", 0);
     const auto now = asp::SystemTime::now().to_time_t();
 
@@ -24,7 +25,10 @@ BedtimeManager::BedtimeManager() {
         this->m_nextBedtime = asp::SystemTime::fromUnix(savedBedtimePoint);
         this->LockPlayerOut(this->m_nextBedtime);
         this->m_notificationStep = 4;
-        geode::Notification::create("It's time for bed. You won't be able to play any levels.", NotificationIcon::Info)->show();
+        geode::Notification::create(
+            doReferenceText? "Aren't you forgetting something important?": "It's time for bed. You won't be able to play any levels.",
+            NotificationIcon::Info
+        )->show();
     } else {
         log::debug("no lockout active.");
         this->m_playerIsLockedOut = false;

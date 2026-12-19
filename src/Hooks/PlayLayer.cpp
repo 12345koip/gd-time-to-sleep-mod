@@ -14,12 +14,13 @@ class $modify(TTSPlayLayer, PlayLayer) {
     void resetLevel() {
         auto* manager = BedtimeManager::GetSingleton();
         if (!manager->PlayerIsLockedOut()) return PlayLayer::resetLevel();
+        const auto doReferenceText = Mod::get()->getSettingValue<bool>("reference-text");
 
         PlayLayer::pauseGame(false);
 
         geode::createQuickPopup(
             "Bedtime",
-            "It's time to go to bed. That's all for tonight.",
+            doReferenceText? "Aren't you forgetting something important?": "It's time to go to bed. That's all for tonight.",
             "OK",
             nullptr,
             [this](auto, bool) -> void {
