@@ -8,7 +8,7 @@
 	},
 	"id": "kx_.time-to-sleep",
 	"name": "Time to Sleep",
-	"version": "v1.1.0",
+	"version": "v1.2.0",
 	"developer": "kx_",
 	"description": "Enforces bedtime!",
 	"dependencies": {
@@ -21,19 +21,6 @@
     "tags": ["offline"],
 
     "settings": {
-        "bedtime": {
-            "name": "Bedtime",
-            "description": "The bedtime for the mod to use, in 24-hour format (HH:MM).",
-            "type": "string",
-            "mismatch-message": "Enter bedtime in 24-hour format, HH:MM",
-            "default": "22:00",
-            "match": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-            "filter": "0123456789:",
-            "control": {
-                "input": true
-            }
-        },
-
         "reference-text": {
             "name": "Aren't you forgetting something important?",
             "description": "Changes the bedtime text to the DELTARUNE Chapter 3 reference: \"Aren't you forgetting something important?\"",
@@ -47,6 +34,96 @@
                 "force-reset": "Force Reset"
             },
             "description": "Force resets the bedtime monitor. For situations where it is absolutely necessary."
+        },
+
+        "settings-header": {
+            "type": "title",
+            "name": "Bedtimes",
+            "description": "The individual bedtimes for each day of the week, in 24-hour format, HH:MM. They can be anywhere from 20:00 that night to 03:00 the next morning."
+        },
+
+        "bedtime-mon": {
+            "name": "Monday",
+            "type": "string",
+            "match": "^(2[0-3]:[0-5][0-9]|0[0-2]:[0-5][0-9]|03:00)$",
+            "mismatch-message": "Enter a time in 24-hour format, from 20:00 to 03:00, HH:MM",
+            "default": "22:00",
+            "filter": "0123456789:",
+            "control": {
+              "input": true
+            }
+        },
+
+        "bedtime-tue": {
+            "name": "Tuesday",
+            "type": "string",
+            "match": "^(2[0-3]:[0-5][0-9]|0[0-2]:[0-5][0-9]|03:00)$",
+            "mismatch-message": "Enter a time in 24-hour format, from 20:00 to 03:00, HH:MM",
+            "default": "22:00",
+            "filter": "0123456789:",
+            "control": {
+                "input": true
+            }
+        },
+
+        "bedtime-wed": {
+            "name": "Wednesday",
+            "type": "string",
+            "match": "^(2[0-3]:[0-5][0-9]|0[0-2]:[0-5][0-9]|03:00)$",
+            "mismatch-message": "Enter a time in 24-hour format, from 20:00 to 03:00, HH:MM",
+            "default": "22:00",
+            "filter": "0123456789:",
+            "control": {
+                "input": true
+            }
+        },
+
+        "bedtime-thur": {
+            "name": "Thursday",
+            "type": "string",
+            "match": "^(2[0-3]:[0-5][0-9]|0[0-2]:[0-5][0-9]|03:00)$",
+            "mismatch-message": "Enter a time in 24-hour format, from 20:00 to 03:00, HH:MM",
+            "default": "22:00",
+            "filter": "0123456789:",
+            "control": {
+                "input": true
+            }
+        },
+
+        "bedtime-fri": {
+            "name": "Friday",
+            "type": "string",
+            "match": "^(2[0-3]:[0-5][0-9]|0[0-2]:[0-5][0-9]|03:00)$",
+            "mismatch-message": "Enter a time in 24-hour format, from 20:00 to 03:00, HH:MM",
+            "default": "22:00",
+            "filter": "0123456789:",
+            "control": {
+                "input": true
+            }
+        },
+
+        "bedtime-sat": {
+            "name": "Saturday",
+            "type": "string",
+            "match": "^(2[0-3]:[0-5][0-9]|0[0-2]:[0-5][0-9]|03:00)$",
+            "mismatch-message": "Enter a time in 24-hour format, from 20:00 to 03:00, HH:MM",
+            "default": "22:00",
+            "filter": "0123456789:",
+            "control": {
+                "input": true
+            }
+        },
+
+        "bedtime-sun": {
+          "name": "Sunday",
+          "type": "string",
+          "match": "^(2[0-3]:[0-5][0-9]|0[0-2]:[0-5][0-9]|03:00)$",
+          "mismatch-message": "Enter a time in 24-hour format, from 20:00 to 03:00, HH:MM",
+          "default": "22:00",
+          "filter": "0123456789:",
+          "control": {
+            "input": true
+          }
         }
     }
 }

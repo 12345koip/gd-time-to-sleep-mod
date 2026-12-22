@@ -1,34 +1,49 @@
 #include "Utils.hpp"
 
+#include "../../build-win/_deps/asp2-src/src/platform/windows/helpers.hpp"
+
 using namespace TimeToSleep;
 using namespace geode::prelude;
 
-Result<asp::SystemTime> Utils::GetNextBedtime(const std::string& bedtimeStr) {
-    const auto parts = geode::utils::string::split(bedtimeStr, ":");
+
+
+static std::pair<int, int> parseTimeString(const std::string& str) { //no result bc setting regex validates, thanks
+    const auto parts = geode::utils::string::split(str, ":");
     const auto hourRes = geode::utils::numFromString<int>(parts[0]);
     const auto minRes = geode::utils::numFromString<int>(parts[1]);
 
-    if (hourRes.isErr() || minRes.isErr())
-        return Err("could not convert hours and/or minutes to integers!");
+    return std::make_pair(hourRes.unwrap(), minRes.unwrap());
+}
 
+//bedtime for day beginning (today + night offset)
+static asp::SystemTime bedtimeForNight(const std::tm& today, const int nightOffset) {
+    const auto weekday = (today.tm_wday + nightOffset + 7) % 7;
+    const auto [hours, mins] = parseTimeString(
+        Mod::get()->getSettingValue<std::string>(Utils::kSettingNames[weekday])
+    );
 
-    //next bedtime is today or tomorrow (no way someone is genuinely leaving gd open for a day
-    //but better be safe than sorry lmao)
+    auto bedtime = today;
+    bedtime.tm_mday += nightOffset + (hours < 12); //midnight -> 3am is on next calendar day.
+    bedtime.tm_hour = hours;
+    bedtime.tm_min = mins;
+    bedtime.tm_sec = 0;
+    bedtime.tm_isdst = -1;
+
+    const auto timestamp = std::mktime(&bedtime);
+    return asp::SystemTime::fromUnix(timestamp);
+}
+
+asp::SystemTime Utils::GetNextBedtime() {
     const auto now = asp::SystemTime::now();
-    auto bedtimePoint = asp::localtime(now.to_time_t());
-    bedtimePoint.tm_hour = hourRes.unwrap();
-    bedtimePoint.tm_min = minRes.unwrap();
-    bedtimePoint.tm_sec = 0;
-    bedtimePoint.tm_isdst = -1;
+    const auto today = asp::localtime(now.to_time_t());
 
+    const int nightOffset = today.tm_hour < 12? -1: 0;
+    const auto firstBedtime = bedtimeForNight(today, nightOffset);
 
-    auto deadline = asp::SystemTime::fromUnix(std::mktime(&bedtimePoint));
-    if (deadline <= now) {
-        ++bedtimePoint.tm_mday;
-        deadline = asp::SystemTime::fromUnix(std::mktime(&bedtimePoint));
-    }
-
-    return Ok(deadline);
+    if (firstBedtime > now)
+        return firstBedtime;
+    else
+        return bedtimeForNight(today, nightOffset + 1);
 }
 
 asp::SystemTime Utils::MinutesFromPoint(const std::time_t point, const int minutes) {

@@ -36,11 +36,13 @@ BedtimeManager::BedtimeManager() {
     }
 
     //gotta recalculate on change
-    geode::listenForSettingChanges<std::string>("bedtime", [this](const std::string& bedtimeStr) -> void {
-        log::debug("bedtime changed to {}", bedtimeStr);
+    const auto onChange = [this](const std::string& bedtimeStr) -> void {
         this->RecalculateBedtimeMonitor();
         geode::Notification::create("Bedtime updated successfully.", NotificationIcon::Success)->show();
-    });
+    };
+
+    for (const char* setting: Utils::kSettingNames)
+        geode::listenForSettingChanges<std::string>(setting, onChange);
 }
 
 void BedtimeManager::ForceLiftLockoutRestriction() {
@@ -51,21 +53,8 @@ void BedtimeManager::ForceLiftLockoutRestriction() {
 }
 
 void BedtimeManager::ReloadBedtime() {
-    log::debug("reloading bedtime");
-    const auto bedtimeStr = Mod::get()->getSettingValue<std::string>("bedtime");
-    const auto bedtimePointRes = Utils::GetNextBedtime(bedtimeStr);
-
-    log::debug("bedtime str: {}", bedtimeStr);
-
-    if (bedtimePointRes.isErr()) {
-        log::error("could not load saved bedtime: \"{}\". Defaulting to now.", bedtimePointRes.unwrapErr());
-        geode::Notification::create("Could not load bedtime. Please reset it in the settings menu.", NotificationIcon::Error)->show();
-        this->m_nextBedtime = asp::SystemTime::now();
-    } else {
-        const auto bedtime = bedtimePointRes.unwrap();
-        this->m_nextBedtime = bedtime;
-        Mod::get()->setSavedValue<std::time_t>("savedLockoutPoint", bedtime.to_time_t());
-    }
+    this->m_nextBedtime = Utils::GetNextBedtime();
+    Mod::get()->setSavedValue<std::time_t>("savedLockoutPoint", this->m_nextBedtime.to_time_t());
 }
 
 void BedtimeManager::RecalculateBedtimeMonitor() {
@@ -101,7 +90,7 @@ void BedtimeManager::OnApplicationUnsuspended() {
     const auto newBedtime = this->m_nextBedtime;
 
     if (newBedtime != oldBedtime) //bedtime passed whilst application was tabbed out.
-        this->LockPlayerOut();
+        this->LockPlayerOut(oldBedtime);
 }
 
 void BedtimeManager::OnBedtimeTimerEnded() {
