@@ -10,6 +10,11 @@ static std::pair<int, int> parseTimeString(const std::string& str) { //no result
     const auto hourRes = geode::utils::numFromString<int>(parts[0]);
     const auto minRes = geode::utils::numFromString<int>(parts[1]);
 
+    if (hourRes.isErr() || minRes.isErr()) {
+        log::warn("could not parse time string. defaulting to midnight");
+        return std::make_pair(0, 0);
+    }
+
     return std::make_pair(hourRes.unwrap(), minRes.unwrap());
 }
 
